@@ -264,6 +264,8 @@ namespace Sharp2D
 
         void window_UpdateFrame(FrameEventArgs e)
         {
+            Timing.DeltaTime = e.Time;
+            
             Input.Update(_window.KeyboardState, _window.MouseState);
             _window.Title = Settings.WindowTitle + "  FPS: " + Fps + "  UPS: " + Ups;
             _logicTick();
