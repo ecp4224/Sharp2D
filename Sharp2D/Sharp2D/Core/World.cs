@@ -26,6 +26,8 @@ namespace Sharp2D.Core
         private List<IRenderJob> jToRemove;
         private bool lFetch;
 
+        public event EventHandler OnWorldLoaded;
+
         public List<ILogical> LogicalList
         {
             get
@@ -64,6 +66,14 @@ namespace Sharp2D.Core
         /// This method is invoked when World.Load() is invoked
         /// </summary>
         protected abstract void OnLoad();
+
+        /// <summary>
+        /// This method is invoked after World.Load() has completed fully
+        /// </summary>
+        protected virtual void OnLoadCompleted()
+        {
+            OnWorldLoaded?.Invoke(this, EventArgs.Empty);
+        }
 
         /// <summary>
         /// This method is invoked when the first frame of this World is about to be displayed.
@@ -128,6 +138,8 @@ namespace Sharp2D.Core
             OnLoad();
 
             Loaded = true;
+            
+            OnLoadCompleted();
         }
 
         public void Unload()
@@ -302,6 +314,10 @@ namespace Sharp2D.Core
             return jobs.Contains(job) || jCache.Contains(job);
         }
 
+        public T GetJob<T>() where T : IRenderJob
+        {
+            return jobs.OfType<T>().FirstOrDefault();
+        }
 
         public void PreFetch()
         {
