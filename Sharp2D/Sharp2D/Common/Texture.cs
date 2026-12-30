@@ -105,6 +105,10 @@ namespace Sharp2D
             }
             private set
             {
+                if (ReferenceEquals(_bitmap, value))
+                    return;
+                
+                _bitmap?.Dispose();
                 _bitmap = value;
                 
                 // if we set a new bitmap, we need to upload it later
@@ -182,9 +186,7 @@ namespace Sharp2D
                     canvas.DrawBitmap(Bitmap, srcRect, destRect);
                 }
 
-                var oldBmp = Bitmap;
                 Bitmap = newBitmap;
-                oldBmp.Dispose();
             }
         }
 
@@ -239,15 +241,8 @@ namespace Sharp2D
 
         public void AddTextureParameter(TextureParameterName parameterName, int value)
         {
-            texParams.AddOrReplace(parameterName, value);
+            texParams[parameterName] = value;
             IsParametersDirty = true;
-        }
-
-        public bool RemoveTextureParameter(TextureParameterName parameterName)
-        {
-            var result = texParams.Remove(parameterName);
-            IsParametersDirty |= result;
-            return result;
         }
 
         private void DefaultTextureParameters()
@@ -331,7 +326,6 @@ namespace Sharp2D
 
         public void BlankTexture(int width, int height)
         {
-            Bitmap.Dispose();
             Bitmap = new SKBitmap(width, height, ColorType, SKAlphaType.Premul);
             ValidateSize();
             DefaultTextureParameters();
