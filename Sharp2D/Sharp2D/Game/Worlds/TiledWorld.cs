@@ -224,8 +224,8 @@ namespace Sharp2D.Game.Worlds
         {
             foreach (TileSet tileset in TileSets)
             {
-                if (!tileset.TileTexture.Created)
-                    tileset.TileTexture.Create();
+                if (!tileset.TileTexture.Uploaded)
+                    tileset.TileTexture.UploadOrUpdate();
             }
         }
 

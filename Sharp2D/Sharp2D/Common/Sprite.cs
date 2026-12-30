@@ -519,7 +519,7 @@ namespace Sharp2D
         {
             OnDisplay();
             if (Texture != null && Texture.ID == -1)
-                Texture.Create();
+                Texture.UploadOrUpdate();
 
             if (Displayed != null)
                 Displayed(this, new SpriteEvent(this));

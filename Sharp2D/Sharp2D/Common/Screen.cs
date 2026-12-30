@@ -31,7 +31,7 @@ namespace Sharp2D
             {
                 var settings = new ScreenSettings(null)
                 {
-                    LogicTickRate = 40,
+                    LogicTickRate = 60,
                     GameSize = new Size(1280, 720)
                 };
                 settings.WindowSize = settings.GameSize;

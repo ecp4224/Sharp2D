@@ -5,6 +5,7 @@ using OpenTK.Graphics.OpenGL;
 using GLPixelFormat = OpenTK.Graphics.OpenGL.PixelFormat;
 using GLPixelInternalFormat = OpenTK.Graphics.OpenGL.PixelInternalFormat;
 using System.IO;
+using System.Runtime.CompilerServices;
 using SkiaSharp;
 
 namespace Sharp2D
@@ -76,7 +77,7 @@ namespace Sharp2D
             }
         }
 
-        public bool Created
+        public bool Uploaded
         {
             get
             {
@@ -84,13 +85,36 @@ namespace Sharp2D
             }
         }
 
+        public bool IsDirty => IsBitmapDirty || IsParametersDirty;
+        
+        public bool IsBitmapDirty { get; private set; }
+        
+        public bool IsParametersDirty { get; private set; }
+
         public bool HasAlpha { get; private set; }
 
         public string Name { get; private set; }
 
-        public SKBitmap Bitmap { get; private set; }
+        private SKBitmap _bitmap;
+
+        public SKBitmap Bitmap
+        {
+            get
+            {
+                return _bitmap;
+            }
+            private set
+            {
+                _bitmap = value;
+                
+                // if we set a new bitmap, we need to upload it later
+                MarkBitmapDirty();
+            }
+        }
 
         private Texture() { ID = -1; MinFilter = (int)TextureMinFilter.Nearest; MagFilter = (int)TextureMagFilter.Nearest; }
+
+        private Dictionary<TextureParameterName, int> texParams = new Dictionary<TextureParameterName, int>();
 
         public void LoadTextureFromResource()
         {
@@ -111,6 +135,7 @@ namespace Sharp2D
             temp.Dispose();
             HasAlpha = Bitmap.ContainsAlpha();
             ValidateSize();
+            DefaultTextureParameters();
         }
 
         public void LoadTextureFromFile()
@@ -130,6 +155,7 @@ namespace Sharp2D
             HasAlpha = Bitmap.ContainsAlpha();
 
             ValidateSize();
+            DefaultTextureParameters();
         }
 
         private void ValidateSize()
@@ -159,57 +185,125 @@ namespace Sharp2D
             }
         }
 
-        public void Create()
-        {
-            if (Created)
-                return;
-            Screen.ValidateOpenGLSafe("Texture.Create");
-
-            ID = GL.GenTexture();
-            GL.BindTexture(TextureTarget.Texture2D, ID);
-
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, MinFilter);
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, MagFilter);
-
-            
-            // Get pixel data from SKBitmap using the configured color type.
-            IntPtr pixelData = Bitmap.GetPixels();
-            GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat, Bitmap.Width, Bitmap.Height, 0, PixelFormat, PixelType.UnsignedByte, pixelData);
-        }
-
-        public void CreateOrUpdate()
+        public void UploadOrUpdate()
         {
             Screen.ValidateOpenGLSafe("Texture.CreateOrupdate");
 
-            if (!Created)
-                Create();
-            else
+            if (!Loaded)
+                throw new InvalidOperationException(
+                    $"Texture '{Name}' is not loaded and cannot be uploaded to the GPU");
+
+            if (!Uploaded)
+                Upload();
+            else if (IsDirty)
+                UpdateGpuTexture();
+        }
+
+        public void MarkBitmapDirty()
+        {
+            IsBitmapDirty = true;
+        }
+
+        public void ReleaseGpuTexture()
+        {
+            if (!Uploaded)
+                return;
+            
+            GL.DeleteTexture(ID);
+            ID = -1;
+        }
+        
+        public bool AddTextureParameter<T>(TextureParameterName parameterName, T value) where T : struct, Enum
+        {
+            // determine correct backing type of enum
+            int val = Unsafe.SizeOf<T>() switch
             {
-                ValidateSize();
+                1 => Unsafe.As<T, byte>(ref value),
+                2 => Unsafe.As<T, short>(ref value),
+                4 => Unsafe.As<T, int>(ref value),
+                8 => (int)Unsafe.As<T, long>(ref value),
+                _ => Convert.ToInt32(value)
+            };
 
-                GL.BindTexture(TextureTarget.Texture2D, ID);
+            return AddTextureParameter(parameterName, val);
+        }
 
-                GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMinFilter, MinFilter);
-                GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureMagFilter, MagFilter);
+        public bool AddTextureParameter(TextureParameterName parameterName, int value)
+        {
+            var result = texParams.TryAdd(parameterName, value);
+            IsParametersDirty |= result;
+            return result;
+        }
 
+        public bool RemoveTextureParameter(TextureParameterName parameterName)
+        {
+            var result = texParams.Remove(parameterName);
+            IsParametersDirty |= result;
+            return result;
+        }
+
+        private void DefaultTextureParameters()
+        {
+            AddTextureParameter(TextureParameterName.TextureMinFilter, MinFilter);
+            AddTextureParameter(TextureParameterName.TextureMagFilter, MagFilter);
+        }
+        
+        private void Upload()
+        {
+            if (Uploaded)
+                return;
+            
+            Screen.ValidateOpenGLSafe("Texture.Upload");
+
+            ID = GL.GenTexture();
+            // we'll just mark it as dirty to be safe
+            IsBitmapDirty = true;
+            IsParametersDirty = true;
+            UpdateGpuTexture();
+        }
+
+        private void UpdateGpuTexture()
+        {
+            BindIfNeeded();
+
+            if (IsParametersDirty)
+            {
+                foreach (var parameter in texParams.Keys)
+                {
+                    GL.TexParameter(TextureTarget.Texture2D, parameter, texParams[parameter]);
+                }
+
+                IsParametersDirty = false;
+            }
+
+            if (IsBitmapDirty)
+            {
                 IntPtr pixelData = Bitmap.GetPixels();
                 GL.TexImage2D(TextureTarget.Texture2D, 0, PixelInternalFormat, Bitmap.Width, Bitmap.Height, 0,
                     PixelFormat, PixelType.UnsignedByte, pixelData);
+
+                IsBitmapDirty = false;
             }
         }
 
         private static int _currentBind;
         public void Bind()
         {
-            if (_currentBind == ID)
-            {
-                return;
-            }
-
-            if (!Created)
-                return;
-
             Screen.ValidateOpenGLSafe("Texture.Bind");
+
+            if (!Loaded)
+                throw new InvalidOperationException($"Texture '{Name}' has not been loaded");
+
+            UploadOrUpdate();
+
+            BindIfNeeded();
+        }
+
+        private void BindIfNeeded()
+        {
+            if (_currentBind == ID)
+                return;
+            
             GL.BindTexture(TextureTarget.Texture2D, ID);
             _currentBind = ID;
         }
@@ -223,12 +317,16 @@ namespace Sharp2D
             {
                 canvas.Clear(SKColors.Transparent);
             }
+            
+            MarkBitmapDirty();
         }
 
         public void BlankTexture(int width, int height)
         {
             Bitmap = new SKBitmap(width, height, ColorType, SKAlphaType.Premul);
             ValidateSize();
+            DefaultTextureParameters();
+            MarkBitmapDirty();
         }
 
         public Texture Clone()
@@ -246,6 +344,7 @@ namespace Sharp2D
                 TextureHeight = TextureHeight,
                 ColorType = ColorType
             };
+            texture.DefaultTextureParameters();
 
             return texture;
         }

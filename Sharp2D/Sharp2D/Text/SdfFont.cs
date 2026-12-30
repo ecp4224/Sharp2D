@@ -198,10 +198,9 @@ namespace Sharp2D.Text
             tex.MinFilter = (int)TextureMinFilter.Linear;
             tex.MagFilter = (int)TextureMagFilter.Linear;
             tex.LoadTextureFromFile();
-            tex.Create();
-            GL.BindTexture(TextureTarget.Texture2D, tex.ID);
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapS, (int)TextureWrapMode.ClampToEdge);
-            GL.TexParameter(TextureTarget.Texture2D, TextureParameterName.TextureWrapT, (int)TextureWrapMode.ClampToEdge);
+            tex.UploadOrUpdate();
+            tex.AddTextureParameter(TextureParameterName.TextureWrapS, TextureWrapMode.ClampToEdge);
+            tex.AddTextureParameter(TextureParameterName.TextureWrapT,  TextureWrapMode.ClampToEdge);
 
             font.AtlasTexture = tex;
             font.AtlasWidth = tex.ImageWidth;

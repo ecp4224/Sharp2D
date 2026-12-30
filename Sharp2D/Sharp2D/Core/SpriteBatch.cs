@@ -11,27 +11,23 @@ namespace Sharp2D.Core
 
         public TextureGroup GetTextureGroupOrDefault(Texture tex)
         {
-            foreach (TextureGroup t in group)
-            {
-                if (t.key == tex || t.key.ID == tex.ID)
-                    return t;
-            }
-
             TextureGroup new_group = new TextureGroup();
             new_group.key = tex;
-            group.Add(new_group);
 
-            return new_group;
+            return GetTextureGroup(tex, new_group);
         }
 
-        public TextureGroup GetTextureGroup(Texture tex)
+        public TextureGroup GetTextureGroup(Texture tex, TextureGroup defaultVal = null)
         {
             foreach (TextureGroup t in group)
             {
-                if (t.key == tex || t.key.ID == tex.ID)
+                if (ReferenceEquals(t.key, tex))
                     return t;
             }
-            return null;
+            if (defaultVal != null)
+                group.Add(defaultVal);
+            
+            return defaultVal;
         }
     }
     public class TextureGroup
@@ -105,7 +101,7 @@ namespace Sharp2D.Core
                 {
                     foreach (Sprite sprite in texture.group)
                     {
-                        if (sprite.Texture.ID != texture.key.ID)
+                        if (!ReferenceEquals(sprite.Texture, texture.key))
                         {
                             invalids.Add(sprite);
                             invalid_group.Add(texture);
@@ -147,7 +143,7 @@ namespace Sharp2D.Core
                 {
                     foreach (Sprite sprite in texture.group)
                     {
-                        if (sprite.Texture.ID != texture.key.ID)
+                        if (!ReferenceEquals(sprite.Texture, texture.key))
                         {
                             invalids.Add(sprite);
                             invalid_group.Add(texture);
