@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using OpenTK.Mathematics;
@@ -83,6 +84,16 @@ namespace Sharp2D
             }
 
             return false;
+        }
+
+        public static void AddOrReplace<TK, TV>(this Dictionary<TK, TV> dictionary, TK key, TV value)
+        {
+            bool result = dictionary.TryAdd(key, value);
+            if (!result && dictionary.Remove(key))
+                dictionary.Add(key, value);
+            else if (!result) // what?
+                throw new ArgumentException(
+                    $"The key:value {key}:{value} could not be added or replaced in the dictionary!");
         }
     }
 }

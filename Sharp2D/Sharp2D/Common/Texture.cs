@@ -181,7 +181,10 @@ namespace Sharp2D
                     SKRect srcRect = new SKRect(0, 0, ImageWidth, ImageHeight);
                     canvas.DrawBitmap(Bitmap, srcRect, destRect);
                 }
+
+                var oldBmp = Bitmap;
                 Bitmap = newBitmap;
+                oldBmp.Dispose();
             }
         }
 
@@ -209,11 +212,17 @@ namespace Sharp2D
             if (!Uploaded)
                 return;
             
+            Screen.ValidateOpenGLSafe("Texture.ReleaseGpuTexture");
+            
             GL.DeleteTexture(ID);
+            
+            if (_currentBind == ID)
+                _currentBind = -1;
+            
             ID = -1;
         }
         
-        public bool AddTextureParameter<T>(TextureParameterName parameterName, T value) where T : struct, Enum
+        public void AddTextureParameter<T>(TextureParameterName parameterName, T value) where T : struct, Enum
         {
             // determine correct backing type of enum
             int val = Unsafe.SizeOf<T>() switch
@@ -225,14 +234,13 @@ namespace Sharp2D
                 _ => Convert.ToInt32(value)
             };
 
-            return AddTextureParameter(parameterName, val);
+            AddTextureParameter(parameterName, val);
         }
 
-        public bool AddTextureParameter(TextureParameterName parameterName, int value)
+        public void AddTextureParameter(TextureParameterName parameterName, int value)
         {
-            var result = texParams.TryAdd(parameterName, value);
-            IsParametersDirty |= result;
-            return result;
+            texParams.AddOrReplace(parameterName, value);
+            IsParametersDirty = true;
         }
 
         public bool RemoveTextureParameter(TextureParameterName parameterName)
@@ -323,6 +331,7 @@ namespace Sharp2D
 
         public void BlankTexture(int width, int height)
         {
+            Bitmap.Dispose();
             Bitmap = new SKBitmap(width, height, ColorType, SKAlphaType.Premul);
             ValidateSize();
             DefaultTextureParameters();
