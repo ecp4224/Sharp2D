@@ -217,7 +217,7 @@ namespace Sharp2D
 
         public static void ValidateOpenGLSafe(string MethodName, bool warn = false)
         {
-            if (DisplayThread != null && DisplayThread != Thread.CurrentThread)
+            if (!IsInOpenGLThread())
             {
                 if (warn)
                     Logger.Warn("The method \"" + MethodName + "\" SHOULD be invoked in an OpenGL safe thread.");
@@ -228,7 +228,7 @@ namespace Sharp2D
 
         public static void ValidateOpenGLUnsafe(string MethodName, bool warn = false)
         {
-            if (DisplayThread != null && DisplayThread == Thread.CurrentThread)
+            if (IsInOpenGLThread())
             {
                 if (warn)
                     Logger.Warn("The method \"" + MethodName + "\" SHOULD be invoked OUTSIDE an OpenGL safe thread.");

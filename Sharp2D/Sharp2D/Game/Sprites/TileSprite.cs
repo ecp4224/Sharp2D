@@ -133,22 +133,24 @@ namespace Sharp2D.Game.Sprites
                 int height = TileSet.TileHeight;
 
 
+                bool cachedAlphaAnswer;
                 // Create a new SKBitmap to hold the tile image using the texture's color type.
-                SKBitmap testBmp = new SKBitmap(width, height, Texture.ColorType, SKAlphaType.Premul);
-                using (var canvas = new SKCanvas(testBmp))
+                using (var testBmp = new SKBitmap(width, height, Texture.ColorType, SKAlphaType.Premul))
                 {
-                    // Define destination and source rectangles.
-                    SKRect destRect = new SKRect(0, 0, width, height);
-                    SKRect srcRect = new SKRect(x, y, x + width, y + height);
-                    // Draw the relevant portion of the texture onto the test bitmap.
-                    canvas.DrawBitmap(Texture.Bitmap, srcRect, destRect);
+                    using (var canvas = new SKCanvas(testBmp))
+                    {
+                        // Define destination and source rectangles.
+                        SKRect destRect = new SKRect(0, 0, width, height);
+                        SKRect srcRect = new SKRect(x, y, x + width, y + height);
+                        // Draw the relevant portion of the texture onto the test bitmap.
+                        canvas.DrawBitmap(Texture.Bitmap, srcRect, destRect);
+                    }
+
+                    // Check for alpha using the SKBitmap extension we defined earlier.
+                    cachedAlphaAnswer = testBmp.ContainsAlpha();
+                    TileSet.containsAlpha.Add(ID, cachedAlphaAnswer);
                 }
 
-                // Check for alpha using the SKBitmap extension we defined earlier.
-                bool cachedAlphaAnswer = testBmp.ContainsAlpha();
-                TileSet.containsAlpha.Add(ID, cachedAlphaAnswer);
-
-                testBmp.Dispose();
                 return cachedAlphaAnswer;
             }
         }

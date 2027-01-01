@@ -155,6 +155,7 @@ namespace Sharp2D
             base.OnInitialDisplay();
 
             DefaultJob = spriteJob;
+            AddRenderJob(new LightGlowRenderJob(this));
 
             if (spriteJob.Batch.Count > 0)
             {

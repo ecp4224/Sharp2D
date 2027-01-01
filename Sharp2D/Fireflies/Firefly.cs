@@ -90,6 +90,8 @@ namespace Fireflies
             Color = SKColors.Gold;
 
             Radius = random.Next(4, 10);
+            GlowRadius = 10f;
+            GlowStrength = 0.4f;
         }
 
         //Code taken from: https://code.google.com/p/replicaisland/source/browse/trunk/src/com/replica/replicaisland/Lerp.java?r=5

@@ -8,7 +8,7 @@ namespace Fireflies
         {
             //Console.Write("How many should I make? ");
             //FireflyWorld.FireflyCount = int.Parse(Console.ReadLine());
-            FireflyWorld.FireflyCount = 10;
+            FireflyWorld.FireflyCount = 100;
             
             Screen.DisplayScreen(() =>
             {

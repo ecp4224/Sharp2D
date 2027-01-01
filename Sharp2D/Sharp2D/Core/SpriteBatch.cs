@@ -21,7 +21,7 @@ namespace Sharp2D.Core
         {
             foreach (TextureGroup t in group)
             {
-                if (ReferenceEquals(t.key, tex))
+                if (Equals(t.key, tex))
                     return t;
             }
             if (defaultVal != null)
@@ -101,7 +101,7 @@ namespace Sharp2D.Core
                 {
                     foreach (Sprite sprite in texture.group)
                     {
-                        if (!ReferenceEquals(sprite.Texture, texture.key))
+                        if (!Equals(sprite.Texture, texture.key))
                         {
                             invalids.Add(sprite);
                             invalid_group.Add(texture);
@@ -143,7 +143,7 @@ namespace Sharp2D.Core
                 {
                     foreach (Sprite sprite in texture.group)
                     {
-                        if (!ReferenceEquals(sprite.Texture, texture.key))
+                        if (!Equals(sprite.Texture, texture.key))
                         {
                             invalids.Add(sprite);
                             invalid_group.Add(texture);

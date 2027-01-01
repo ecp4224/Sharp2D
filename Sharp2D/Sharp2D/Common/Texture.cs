@@ -6,11 +6,12 @@ using GLPixelFormat = OpenTK.Graphics.OpenGL.PixelFormat;
 using GLPixelInternalFormat = OpenTK.Graphics.OpenGL.PixelInternalFormat;
 using System.IO;
 using System.Runtime.CompilerServices;
+using Sharp2D.Core.Interfaces;
 using SkiaSharp;
 
 namespace Sharp2D
 {
-    public class Texture : ICloneable
+    public class Texture : ITextureHolder
     {
         private static Dictionary<string, Texture> cache = new Dictionary<string, Texture>();
 
@@ -355,6 +356,24 @@ namespace Sharp2D
         object ICloneable.Clone()
         {
             return Clone();
+        }
+
+        public bool Equals(ITextureHolder other)
+        {
+            return other != null && ID == other.ID;
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is null) return false;
+            if (ReferenceEquals(this, obj)) return true;
+            if (obj.GetType() != GetType()) return false;
+            return Equals((Texture)obj);
+        }
+
+        public override int GetHashCode()
+        {
+            return ID;
         }
     }
 }

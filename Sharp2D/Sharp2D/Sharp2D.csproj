@@ -18,6 +18,7 @@
     <EmbeddedResource Include="Resources\sprite_amb.vert" />
     <EmbeddedResource Include="Resources\sprite_light.frag" />
     <EmbeddedResource Include="Resources\sprite_light.vert" />
+    <EmbeddedResource Include="Resources\light_glow.frag" />
     <EmbeddedResource Include="Resources\sprite_light_alpha.frag" />
     <EmbeddedResource Include="Resources\sprite_light_alpha.vert" />
     <EmbeddedResource Include="Resources\sdf_text.vert" />

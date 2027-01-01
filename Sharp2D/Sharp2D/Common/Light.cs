@@ -142,6 +142,12 @@ namespace Sharp2D
         }
         public float Radius { get; set; }
 
+        /// <summary>Radius of the visible glow in world units. Zero disables it.</summary>
+        public float GlowRadius { get; set; }
+
+        /// <summary>Multiplies the visible glow only. The glow also follows Intensity.</summary>
+        public float GlowStrength { get; set; } = 1f;
+
         public Light(float X, float Y, float Intensity, float Radius, SKColor color, LightType LightType)
         {
             this.X = X;

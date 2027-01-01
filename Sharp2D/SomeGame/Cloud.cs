@@ -8,7 +8,7 @@ using Sharp2D.Core.Interfaces;
 
 namespace SomeGame
 {
-    public class Cloud : Sprite, ILogical
+    public sealed class Cloud : Sprite, ILogical
     {
         private static readonly string[] CLOUDS = new string[] {
             "sprites/cloud1.png",
